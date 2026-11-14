@@ -347,6 +347,7 @@ export const tr: Record<MessageKey, string> = {
   "place_image_hint": "Resmi yerleştirmek istediğiniz yere tıklayın · İptal için Esc",
   "text_edit": "Metin düzenleme",
   "check_for_updates": "Güncellemeleri kontrol et",
+  "make_default_pdf_reader": "Varsayılan PDF okuyucusu yap",
   "app_version": "Sürüm {version}",
   "update_mode_auto": "Güncellemeleri otomatik indir, uygulama kapanınca kur",
   "update_mode_ask": "Güncellemeleri indirmeden önce bana sor",

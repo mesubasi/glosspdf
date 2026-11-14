@@ -67,6 +67,10 @@ const electronAPI = {
     }
   }),
 
+  // Varsayılan PDF okuyucusu (locale: yerel diyalog dili)
+  getDefaultPdfStatus: () => ipcRenderer.invoke('defaultApp:getStatus'),
+  makeDefaultPdfApp: (locale?: string) => ipcRenderer.invoke('defaultApp:make', locale),
+
   // Sürüm ve Güncellemeler
   getVersion: () => ipcRenderer.invoke('app:getVersion'),
   getUpdateState: () => ipcRenderer.invoke('updater:getState'),

@@ -347,6 +347,7 @@ export const ar: Record<MessageKey, string> = {
   "place_image_hint": "انقر حيث تريد وضع الصورة · Esc للإلغاء",
   "text_edit": "تعديل نص",
   "check_for_updates": "التحقق من التحديثات",
+  "make_default_pdf_reader": "تعيين كقارئ PDF افتراضي",
   "app_version": "الإصدار {version}",
   "update_mode_auto": "تنزيل التحديثات تلقائيًا وتثبيتها عند الإغلاق",
   "update_mode_ask": "اسألني قبل تنزيل التحديثات",

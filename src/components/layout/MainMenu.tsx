@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePdfStore } from '../../store/usePdfStore';
 import { isDesktop } from '../../services/fileSaveService';
-import { t, LANGUAGES, detectSystemLanguage, getLanguageInfo } from '@/i18n';
+import { t, LANGUAGES, detectSystemLanguage, getLanguage, getLanguageInfo } from '@/i18n';
 import {
   Menu,
   FolderOpen,
@@ -22,6 +22,7 @@ import {
   Info,
   Keyboard,
   RefreshCw,
+  FileCheck,
   X,
   LogOut,
   FileText,
@@ -94,6 +95,16 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
   const activeTab = tabs.find((tab) => tab.id === activeTabId);
   const noDoc = !activeTab;
+
+  // Öğe yalnızca GlossPDF varsayılan değilken ve sistem bunu tespit edebiliyorsa görünür
+  const [canMakeDefault, setCanMakeDefault] = useState(false);
+  useEffect(() => {
+    window.electronAPI?.getDefaultPdfStatus?.().then((status) => setCanMakeDefault(status === 'not-default'));
+  }, []);
+  const makeDefault = async () => {
+    await window.electronAPI?.makeDefaultPdfApp(getLanguage());
+    setCanMakeDefault((await window.electronAPI?.getDefaultPdfStatus()) === 'not-default');
+  };
 
   const entries: MenuEntry[] = [
     { label: t('open_pdf_file'), icon: FolderOpen, shortcut: 'Ctrl+O', action: onOpenFile },
@@ -205,6 +216,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
       action: () => setShortcutHelpModalOpen(true)
     },
     { label: t('check_for_updates'), icon: RefreshCw, badge: updateReady, action: () => setUpdateModalOpen(true) },
+    ...(canMakeDefault ? [{ label: t('make_default_pdf_reader'), icon: FileCheck, action: makeDefault }] : []),
     'separator',
     {
       label: t('document_properties'),

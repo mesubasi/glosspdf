@@ -347,6 +347,7 @@ export const zh: Record<MessageKey, string> = {
   "place_image_hint": "点击要放置图片的位置 · 按 Esc 取消",
   "text_edit": "文本编辑",
   "check_for_updates": "检查更新",
+  "make_default_pdf_reader": "设为默认 PDF 阅读器",
   "app_version": "版本 {version}",
   "update_mode_auto": "自动下载更新并在退出时安装",
   "update_mode_ask": "下载更新前询问我",

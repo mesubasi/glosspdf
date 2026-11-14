@@ -50,6 +50,9 @@ export interface IElectronAPI {
   toggleFillScreen?: () => Promise<void>;
   onFillScreenChange?: (callback: (filled: boolean) => void) => () => void;
   onOpenFile: (callback: (filePath: string) => void) => () => void;
+  /** 'unsupported': tespit edilemez (dev, portable, AppImage); menüde gösterilmez */
+  getDefaultPdfStatus: () => Promise<'default' | 'not-default' | 'unsupported'>;
+  makeDefaultPdfApp: (locale?: string) => Promise<'done' | 'opened-settings' | 'manual' | 'failed'>;
   getVersion: () => Promise<string>;
   getUpdateState: () => Promise<UpdateState & { autoDownload: boolean }>;
   setAutoDownload: (autoDownload: boolean) => Promise<void>;

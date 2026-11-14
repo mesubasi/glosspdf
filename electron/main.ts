@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import updater from 'electron-updater';
+import { getDefaultPdfStatus, makeDefaultPdfApp, type MakeDefaultResult } from './defaultPdfApp';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,6 +34,13 @@ const DIALOG_TEXTS: Record<
     updateBody: string;
     updateAvailableTitle: string;
     updateAvailableBody: string;
+    defaultTitle: string;
+    defaultBody: string;
+    defaultYes: string;
+    defaultNotNow: string;
+    defaultDontAsk: string;
+    defaultMacSteps: string;
+    defaultFailed: string;
   }
 > = {
   tr: {
@@ -45,7 +53,14 @@ const DIALOG_TEXTS: Record<
     updateTitle: 'Güncelleme hazır',
     updateBody: '{appName} {version} indirildi; uygulama kapanınca kurulacak.',
     updateAvailableTitle: 'Güncelleme mevcut',
-    updateAvailableBody: '{version} sürümü indirilmeye hazır. İndirmek için Güncellemeleri kontrol et düğmesini kullanın.'
+    updateAvailableBody: '{version} sürümü indirilmeye hazır. İndirmek için Güncellemeleri kontrol et düğmesini kullanın.',
+    defaultTitle: 'Varsayılan PDF okuyucusu yapılsın mı?',
+    defaultBody: 'PDF dosyaları şu anda başka bir uygulamayla açılıyor. GlossPDF\'i varsayılan yapmak ister misiniz? Bunu daha sonra Menü\'den de yapabilirsiniz.',
+    defaultYes: 'Varsayılan yap',
+    defaultNotNow: 'Şimdi değil',
+    defaultDontAsk: 'Bir daha sorma',
+    defaultMacSteps: 'macOS bunu uygulamaların yapmasına izin vermez. Finder\'da bir PDF dosyası seçin, ⌘I ile Bilgi Al penceresini açın, "Birlikte aç" altında GlossPDF\'i seçin ve "Tümünü Değiştir"e tıklayın.',
+    defaultFailed: 'Varsayılan PDF okuyucusu değiştirilemedi.'
   },
   en: {
     openTitle: 'Open PDF File',
@@ -57,7 +72,14 @@ const DIALOG_TEXTS: Record<
     updateTitle: 'Update ready',
     updateBody: '{appName} {version} has been downloaded and will be installed when you quit.',
     updateAvailableTitle: 'Update available',
-    updateAvailableBody: 'Version {version} is ready to download. Use the Check for updates button to get it.'
+    updateAvailableBody: 'Version {version} is ready to download. Use the Check for updates button to get it.',
+    defaultTitle: 'Make GlossPDF your default PDF reader?',
+    defaultBody: 'PDF files currently open in another app. Do you want GlossPDF to open them instead? You can also do this later from the Menu.',
+    defaultYes: 'Make default',
+    defaultNotNow: 'Not now',
+    defaultDontAsk: 'Don\'t ask again',
+    defaultMacSteps: 'macOS does not let apps do this. In Finder, select a PDF file, press ⌘I to open Get Info, choose GlossPDF under "Open with" and click "Change All".',
+    defaultFailed: 'Could not change the default PDF reader.'
   },
   de: {
     openTitle: 'PDF-Datei öffnen',
@@ -69,7 +91,14 @@ const DIALOG_TEXTS: Record<
     updateTitle: 'Update bereit',
     updateBody: '{appName} {version} wurde heruntergeladen und wird beim Beenden installiert.',
     updateAvailableTitle: 'Update verfügbar',
-    updateAvailableBody: 'Version {version} kann heruntergeladen werden. Verwenden Sie dazu „Nach Updates suchen“.'
+    updateAvailableBody: 'Version {version} kann heruntergeladen werden. Verwenden Sie dazu „Nach Updates suchen“.',
+    defaultTitle: 'GlossPDF als Standard-PDF-Reader festlegen?',
+    defaultBody: 'PDF-Dateien werden derzeit mit einer anderen App geöffnet. Möchten Sie, dass GlossPDF sie stattdessen öffnet? Das geht später auch über das Menü.',
+    defaultYes: 'Als Standard festlegen',
+    defaultNotNow: 'Jetzt nicht',
+    defaultDontAsk: 'Nicht mehr fragen',
+    defaultMacSteps: 'macOS erlaubt Apps das nicht. Wählen Sie im Finder eine PDF-Datei aus, öffnen Sie mit ⌘I die Informationen, wählen Sie unter „Öffnen mit“ GlossPDF und klicken Sie auf „Alle ändern“.',
+    defaultFailed: 'Der Standard-PDF-Reader konnte nicht geändert werden.'
   },
   fr: {
     openTitle: 'Ouvrir un fichier PDF',
@@ -81,7 +110,14 @@ const DIALOG_TEXTS: Record<
     updateTitle: 'Mise à jour prête',
     updateBody: '{appName} {version} a été téléchargé et sera installé à la fermeture.',
     updateAvailableTitle: 'Mise à jour disponible',
-    updateAvailableBody: 'La version {version} est prête à être téléchargée. Utilisez le bouton Rechercher des mises à jour.'
+    updateAvailableBody: 'La version {version} est prête à être téléchargée. Utilisez le bouton Rechercher des mises à jour.',
+    defaultTitle: 'Définir GlossPDF comme lecteur PDF par défaut ?',
+    defaultBody: 'Les fichiers PDF s\'ouvrent actuellement dans une autre application. Voulez-vous que GlossPDF les ouvre à la place ? Vous pourrez aussi le faire plus tard depuis le menu.',
+    defaultYes: 'Définir par défaut',
+    defaultNotNow: 'Pas maintenant',
+    defaultDontAsk: 'Ne plus demander',
+    defaultMacSteps: 'macOS ne permet pas aux applications de le faire. Dans le Finder, sélectionnez un fichier PDF, appuyez sur ⌘I pour ouvrir Lire les informations, choisissez GlossPDF sous « Ouvrir avec » et cliquez sur « Tout modifier ».',
+    defaultFailed: 'Impossible de changer le lecteur PDF par défaut.'
   },
   es: {
     openTitle: 'Abrir archivo PDF',
@@ -93,7 +129,14 @@ const DIALOG_TEXTS: Record<
     updateTitle: 'Actualización lista',
     updateBody: '{appName} {version} se ha descargado y se instalará al cerrar.',
     updateAvailableTitle: 'Actualización disponible',
-    updateAvailableBody: 'La versión {version} está lista para descargarse. Usa el botón Buscar actualizaciones.'
+    updateAvailableBody: 'La versión {version} está lista para descargarse. Usa el botón Buscar actualizaciones.',
+    defaultTitle: '¿Usar GlossPDF como lector de PDF predeterminado?',
+    defaultBody: 'Los archivos PDF se abren ahora con otra aplicación. ¿Quieres que GlossPDF los abra en su lugar? También puedes hacerlo más tarde desde el menú.',
+    defaultYes: 'Establecer como predeterminado',
+    defaultNotNow: 'Ahora no',
+    defaultDontAsk: 'No volver a preguntar',
+    defaultMacSteps: 'macOS no permite que las aplicaciones lo hagan. En Finder, selecciona un archivo PDF, pulsa ⌘I para abrir Obtener información, elige GlossPDF en «Abrir con» y haz clic en «Cambiar todo».',
+    defaultFailed: 'No se pudo cambiar el lector de PDF predeterminado.'
   },
   ar: {
     openTitle: 'فتح ملف PDF',
@@ -105,7 +148,14 @@ const DIALOG_TEXTS: Record<
     updateTitle: 'التحديث جاهز',
     updateBody: 'تم تنزيل {appName} {version} وسيتم تثبيته عند الإغلاق.',
     updateAvailableTitle: 'يتوفر تحديث',
-    updateAvailableBody: 'الإصدار {version} جاهز للتنزيل. استخدم زر التحقق من التحديثات.'
+    updateAvailableBody: 'الإصدار {version} جاهز للتنزيل. استخدم زر التحقق من التحديثات.',
+    defaultTitle: 'هل تريد جعل GlossPDF قارئ PDF الافتراضي؟',
+    defaultBody: 'تُفتح ملفات PDF حاليًا بتطبيق آخر. هل تريد أن يفتحها GlossPDF بدلًا منه؟ يمكنك أيضًا القيام بذلك لاحقًا من القائمة.',
+    defaultYes: 'تعيين كافتراضي',
+    defaultNotNow: 'ليس الآن',
+    defaultDontAsk: 'لا تسأل مرة أخرى',
+    defaultMacSteps: 'لا يسمح macOS للتطبيقات بذلك. في Finder حدد ملف PDF، واضغط ⌘I لفتح الحصول على معلومات، ثم اختر GlossPDF ضمن «فتح بواسطة» وانقر على «تغيير الكل».',
+    defaultFailed: 'تعذر تغيير قارئ PDF الافتراضي.'
   },
   zh: {
     openTitle: '打开 PDF 文件',
@@ -117,7 +167,14 @@ const DIALOG_TEXTS: Record<
     updateTitle: '更新已就绪',
     updateBody: '{appName} {version} 已下载，将在退出时安装。',
     updateAvailableTitle: '有可用更新',
-    updateAvailableBody: '版本 {version} 可供下载。请使用“检查更新”按钮获取。'
+    updateAvailableBody: '版本 {version} 可供下载。请使用“检查更新”按钮获取。',
+    defaultTitle: '将 GlossPDF 设为默认 PDF 阅读器？',
+    defaultBody: 'PDF 文件目前由其他应用打开。是否改用 GlossPDF 打开？您也可以稍后在菜单中设置。',
+    defaultYes: '设为默认',
+    defaultNotNow: '以后再说',
+    defaultDontAsk: '不再询问',
+    defaultMacSteps: 'macOS 不允许应用自行设置。请在访达中选择一个 PDF 文件，按 ⌘I 打开“显示简介”，在“打开方式”中选择 GlossPDF，然后点击“全部更改”。',
+    defaultFailed: '无法更改默认 PDF 阅读器。'
   }
 };
 
@@ -365,6 +422,57 @@ ipcMain.handle('updater:install', () => {
 });
 ipcMain.handle('updater:openReleases', () => shell.openExternal('https://github.com/mesubasi/glosspdf/releases/latest'));
 
+/**
+ * Varsayılan PDF okuyucusu: GlossPDF varsayılan değilse açılışta bir kez sorulur; Menü'den her zaman
+ * yapılabilir. "Bir daha sorma" tercihi userData/default-app.json'da tutulur.
+ */
+const defaultAppSettingsPath = () => path.join(app.getPath('userData'), 'default-app.json');
+
+function readDontAsk(): boolean {
+  try {
+    return JSON.parse(fs.readFileSync(defaultAppSettingsPath(), 'utf8')).dontAsk === true;
+  } catch {
+    return false;
+  }
+}
+
+async function applyDefaultPdfApp(locale?: string): Promise<MakeDefaultResult> {
+  const result = await makeDefaultPdfApp();
+  // macOS'ta adımlar, başarısızlıkta hata gösterilir; Windows'ta Ayarlar sayfası zaten açılmıştır
+  if (mainWindow && !mainWindow.isDestroyed() && (result === 'manual' || result === 'failed')) {
+    const texts = dialogTexts(locale);
+    await dialog.showMessageBox(mainWindow, {
+      type: result === 'manual' ? 'info' : 'error',
+      message: result === 'manual' ? texts.defaultMacSteps : texts.defaultFailed
+    });
+  }
+  return result;
+}
+
+async function promptDefaultPdfApp() {
+  if (readDontAsk() || !mainWindow || mainWindow.isDestroyed()) return;
+  if ((await getDefaultPdfStatus()) !== 'not-default') return;
+
+  const texts = dialogTexts();
+  const { response, checkboxChecked } = await dialog.showMessageBox(mainWindow, {
+    type: 'question',
+    message: texts.defaultTitle,
+    detail: texts.defaultBody,
+    buttons: [texts.defaultYes, texts.defaultNotNow],
+    defaultId: 0,
+    cancelId: 1,
+    checkboxLabel: texts.defaultDontAsk
+  });
+  // "Evet" da karar sayılır: Windows'ta seçimi Ayarlar'da kullanıcı tamamlar, tekrar sorulmaz
+  if (response === 0 || checkboxChecked) {
+    fs.promises.writeFile(defaultAppSettingsPath(), JSON.stringify({ dontAsk: true })).catch(() => {});
+  }
+  if (response === 0) await applyDefaultPdfApp();
+}
+
+ipcMain.handle('defaultApp:getStatus', () => getDefaultPdfStatus());
+ipcMain.handle('defaultApp:make', (_event, locale?: string) => applyDefaultPdfApp(locale));
+
 /** Komut satırındaki mevcut .pdf yolları (Windows/Linux dosya ilişkilendirmesi bunları argv ile verir) */
 function pdfPathsFromArgv(argv: string[], workingDirectory: string): string[] {
   return argv
@@ -428,6 +536,13 @@ app.whenReady().then(() => {
   if (!isPrimaryInstance) return;
   createWindow();
   setupUpdater();
+
+  // Dosyayla açıldıysa kullanıcı işinin ortasındadır; soru sonraki açılışa kalır
+  if (pendingOpenPaths.length === 0) {
+    mainWindow?.webContents.once('did-finish-load', () => {
+      setTimeout(() => promptDefaultPdfApp().catch((error) => console.error('[GlossPDF] Varsayılan uygulama sorusu başarısız:', error)), 1500);
+    });
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

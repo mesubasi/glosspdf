@@ -347,6 +347,7 @@ export const es: Record<MessageKey, string> = {
   "place_image_hint": "Haga clic donde quiera colocar la imagen · Esc para cancelar",
   "text_edit": "Edición de texto",
   "check_for_updates": "Buscar actualizaciones",
+  "make_default_pdf_reader": "Establecer como lector de PDF predeterminado",
   "app_version": "Versión {version}",
   "update_mode_auto": "Descargar actualizaciones automáticamente e instalarlas al cerrar",
   "update_mode_ask": "Preguntarme antes de descargar actualizaciones",

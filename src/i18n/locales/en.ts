@@ -345,6 +345,7 @@ export const en = {
   "place_image_hint": "Click where you want to place the image · Esc to cancel",
   "text_edit": "Text edit",
   "check_for_updates": "Check for updates",
+  "make_default_pdf_reader": "Make default PDF reader",
   "app_version": "Version {version}",
   "update_mode_auto": "Download updates automatically and install them when I quit",
   "update_mode_ask": "Ask me before downloading updates",
