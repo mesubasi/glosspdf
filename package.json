@@ -77,8 +77,15 @@
       "icon": "build/icon.ico",
       "target": [
         "nsis",
-        "portable"
+        "portable",
+        "appx"
       ]
+    },
+    "appx": {
+      "identityName": "SsSolutions.GlossPDF",
+      "publisher": "CN=AB780572-773D-4F55-A4FA-D7A6C5C95E0F",
+      "publisherDisplayName": "S's Solutions",
+      "applicationId": "GlossPDF"
     },
     "portable": {
       "artifactName": "GlossPDF-${version}-portable.${ext}"
